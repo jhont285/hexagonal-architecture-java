@@ -1,0 +1,8 @@
+spring:
+  application:
+    name: hexagonaltemplate
+  mvc:
+    problemdetails:
+      enabled: true
+  profiles:
+    active: dev

@@ -1,0 +1,12 @@
+spring:
+  config:
+    activate:
+      on-profile: prod
+  jackson:
+    serialization:
+      indent-output: false
+
+logging:
+  level:
+    org.example.hexagonaltemplate: INFO
+    org.springframework.web: WARN

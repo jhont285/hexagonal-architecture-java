@@ -1,0 +1,77 @@
+<?xml version="1.0"?>
+<ruleset name="Custom Rules"
+         xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
+
+    <description>
+        Custom PMD rules for the Hexagonal Template project.
+    </description>
+
+    <rule ref="category/java/bestpractices.xml">
+        <!-- Tests often have many assertions -->
+        <exclude name="UnitTestContainsTooManyAsserts"/>
+        <!-- Tests often don't have assertions if they just verify no exception is thrown or use Mockito verify -->
+        <exclude name="UnitTestShouldIncludeAssert"/>
+        <!-- This rule seems to have a different name in some versions or is in a different category -->
+        <exclude name="UnitTestAssertionsShouldIncludeMessage"/>
+        <!-- ErrorProne handles unused variables/members more accurately -->
+        <exclude name="UnusedLocalVariable"/>
+        <exclude name="UnusedPrivateField"/>
+        <exclude name="UnusedPrivateMethod"/>
+        <exclude name="UnusedFormalParameter"/>
+    </rule>
+
+    <rule ref="category/java/codestyle.xml">
+        <!-- We use 'id' and 'ex' frequently -->
+        <exclude name="ShortVariable"/>
+        <!-- Long names are sometimes useful for clarity in hexagonal architecture -->
+        <exclude name="LongVariable"/>
+        <!-- We don't always want final parameters/locals -->
+        <exclude name="MethodArgumentCouldBeFinal"/>
+        <exclude name="LocalVariableCouldBeFinal"/>
+        <!-- JUnit 5 test names often use underscores -->
+        <exclude name="MethodNamingConventions"/>
+        <!-- Linguistics Antipattern for test names is too strict -->
+        <exclude name="LinguisticNaming"/>
+        <!-- We don't want to enforce one constructor -->
+        <exclude name="AtLeastOneConstructor"/>
+        <!-- Tests often use static imports for JUnit/Mockito -->
+        <exclude name="TooManyStaticImports"/>
+        <!-- Field names in ArchUnit tests sometimes use underscores -->
+        <exclude name="FieldNamingConventions"/>
+        <!-- This rule is sometimes in codestyle -->
+        <exclude name="CommentDefaultAccessModifier"/>
+        <!-- Checkstyle handles naming conventions -->
+        <exclude name="ClassNamingConventions"/>
+        <exclude name="FormalParameterNamingConventions"/>
+        <exclude name="LocalVariableNamingConventions"/>
+    </rule>
+
+    <rule ref="category/java/design.xml">
+        <!-- Spring Boot Application class is not a utility class -->
+        <exclude name="UseUtilityClass"/>
+        <!-- Misconfigured in PMD 7 if no packages specified -->
+        <exclude name="LoosePackageCoupling"/>
+    </rule>
+
+    <rule ref="category/java/errorprone.xml">
+        <!-- SerialVersionUID is not always needed for simple exceptions in this project -->
+        <exclude name="MissingSerialVersionUID"/>
+        <!-- Avoid duplicate literals in tests is often overkill -->
+        <exclude name="AvoidDuplicateLiterals"/>
+        <!-- Some test classes might be detected as having no test cases if they use ArchUnit or other styles -->
+        <exclude name="TestClassWithoutTestCases"/>
+        <!-- NullAway handles nullability checks more comprehensively -->
+        <exclude name="NullAssignment"/>
+        <exclude name="AvoidLiteralsInIfCondition"/>
+        <!-- Checkstyle handles EqualsHashCode -->
+        <exclude name="OverrideBothEqualsAndHashcode"/>
+        <!-- Checkstyle/ErrorProne handles empty blocks/statements -->
+        <exclude name="EmptyCatchBlock"/>
+    </rule>
+
+    <rule ref="category/java/multithreading.xml"/>
+    <rule ref="category/java/performance.xml"/>
+    <rule ref="category/java/security.xml"/>
+</ruleset>

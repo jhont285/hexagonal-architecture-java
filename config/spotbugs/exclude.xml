@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FindBugsFilter
+    xmlns="https://github.com/spotbugs/filter/4.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="https://github.com/spotbugs/filter/4.0.0 https://raw.githubusercontent.com/spotbugs/spotbugs/master/spotbugs/etc/findbugsfilter.xsd">
+
+    <!-- Exclude generated code from MapStruct -->
+    <Match>
+        <Package name="~.*\.infrastructure\.adapters\.in\.web\.mapper.*"/>
+        <Class name="~.*MapperImpl"/>
+    </Match>
+
+    <!-- ErrorProne and NullAway handle nullability checks better -->
+    <Match>
+        <Bug pattern="NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE"/>
+    </Match>
+    <Match>
+        <Bug pattern="NP_METHOD_PARAMETER_TIGHTENS_ANNOTATION"/>
+    </Match>
+    <Match>
+        <Bug pattern="NP_METHOD_RETURN_ITSELF_AS_ANNOTATED_NULLABLE"/>
+    </Match>
+
+    <!-- PMD and ErrorProne handle unused variables/fields -->
+    <Match>
+        <Bug pattern="UUF_UNUSED_FIELD"/>
+    </Match>
+    <Match>
+        <Bug pattern="URF_UNREAD_FIELD"/>
+    </Match>
+    <Match>
+        <Bug pattern="DLS_DEAD_LOCAL_STORE"/>
+    </Match>
+
+    <!-- Checkstyle handles naming conventions -->
+    <Match>
+        <Bug pattern="NM_METHOD_NAMING_CONVENTION"/>
+    </Match>
+    <Match>
+        <Bug pattern="NM_FIELD_NAMING_CONVENTION"/>
+    </Match>
+    <Match>
+        <Bug pattern="NM_CLASS_NAMING_CONVENTION"/>
+    </Match>
+
+    <!-- ErrorProne/PMD handle Equals/HashCode -->
+    <Match>
+        <Bug pattern="HE_EQUALS_USE_HASHCODE"/>
+    </Match>
+    <Match>
+        <Bug pattern="HE_EQUALS_NO_HASHCODE"/>
+    </Match>
+
+</FindBugsFilter>
