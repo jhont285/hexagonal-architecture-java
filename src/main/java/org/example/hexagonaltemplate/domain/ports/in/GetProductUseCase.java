@@ -5,7 +5,14 @@ import org.example.hexagonaltemplate.domain.exception.ProductNotFoundException;
 import org.example.hexagonaltemplate.domain.model.Product;
 
 public interface GetProductUseCase {
-    Product getProduct(Long id) throws ProductNotFoundException;
+    /**
+     * Retrieves a product by its identifier.
+     *
+     * @param id The product identifier.
+     * @return The found product.
+     * @throws ProductNotFoundException If the product is not found.
+     */
+    Product getProduct(Long id);
 
     List<Product> getAllProducts();
 }

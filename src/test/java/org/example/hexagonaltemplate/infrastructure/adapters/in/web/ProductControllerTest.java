@@ -10,7 +10,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
 import java.util.List;
+import org.example.hexagonaltemplate.domain.exception.ProductNotFoundException;
 import org.example.hexagonaltemplate.domain.model.Product;
+import org.example.hexagonaltemplate.domain.model.ProductMother;
 import org.example.hexagonaltemplate.domain.ports.in.CreateProductUseCase;
 import org.example.hexagonaltemplate.domain.ports.in.GetProductUseCase;
 import org.example.hexagonaltemplate.infrastructure.adapters.in.web.dto.ProductRequest;
@@ -46,11 +48,7 @@ class ProductControllerTest {
     @Test
     void createProduct_ShouldReturnCreated() throws Exception {
         ProductRequest productRequest = new ProductRequest("Test Product", new BigDecimal("100.00"));
-        Product createdProduct = Product.builder()
-                .id(1L)
-                .name("Test Product")
-                .price(new BigDecimal("100.00"))
-                .build();
+        Product createdProduct = ProductMother.aDefaultProduct().build();
 
         when(createProductUseCase.createProduct(any(Product.class))).thenReturn(createdProduct);
 
@@ -64,11 +62,7 @@ class ProductControllerTest {
 
     @Test
     void getProductById_ShouldReturnProduct_WhenExists() throws Exception {
-        Product product = Product.builder()
-                .id(1L)
-                .name("Test Product")
-                .price(new BigDecimal("100.00"))
-                .build();
+        Product product = ProductMother.aDefaultProduct().build();
         when(getProductUseCase.getProduct(1L)).thenReturn(product);
 
         mockMvc.perform(get("/api/products/1"))
@@ -79,8 +73,7 @@ class ProductControllerTest {
 
     @Test
     void getProductById_ShouldReturnNotFound_WhenNotExists() throws Exception {
-        when(getProductUseCase.getProduct(1L))
-                .thenThrow(new org.example.hexagonaltemplate.domain.exception.ProductNotFoundException(1L));
+        when(getProductUseCase.getProduct(1L)).thenThrow(new ProductNotFoundException(1L));
 
         mockMvc.perform(get("/api/products/1"))
                 .andExpect(status().isNotFound())
@@ -107,11 +100,7 @@ class ProductControllerTest {
 
     @Test
     void getAllProducts_ShouldReturnList() throws Exception {
-        Product product = Product.builder()
-                .id(1L)
-                .name("Test Product")
-                .price(new BigDecimal("100.00"))
-                .build();
+        Product product = ProductMother.aDefaultProduct().build();
         when(getProductUseCase.getAllProducts()).thenReturn(List.of(product));
 
         mockMvc.perform(get("/api/products"))

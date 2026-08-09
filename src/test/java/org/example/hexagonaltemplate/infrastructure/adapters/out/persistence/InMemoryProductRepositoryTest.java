@@ -8,6 +8,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 import org.example.hexagonaltemplate.domain.model.Product;
+import org.example.hexagonaltemplate.domain.model.ProductMother;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -22,7 +23,7 @@ class InMemoryProductRepositoryTest {
 
     @Test
     void save_ShouldGenerateId_WhenIdIsNull() {
-        Product product = Product.builder()
+        Product product = ProductMother.aProductWithoutId()
                 .name("Test Product")
                 .price(new BigDecimal("100.00"))
                 .build();
@@ -36,7 +37,7 @@ class InMemoryProductRepositoryTest {
 
     @Test
     void save_ShouldUseExistingId_WhenIdIsProvided() {
-        Product product = Product.builder()
+        Product product = ProductMother.aDefaultProduct()
                 .id(99L)
                 .name("Existing Product")
                 .price(new BigDecimal("50.00"))
@@ -55,7 +56,7 @@ class InMemoryProductRepositoryTest {
 
     @Test
     void findById_ShouldReturnProduct_WhenFound() {
-        Product product = Product.builder()
+        Product product = ProductMother.aProductWithoutId()
                 .name("Test Product")
                 .price(new BigDecimal("100.00"))
                 .build();
@@ -71,8 +72,14 @@ class InMemoryProductRepositoryTest {
 
     @Test
     void findAll_ShouldReturnAllProducts() {
-        repository.save(Product.builder().name("P1").price(BigDecimal.TEN).build());
-        repository.save(Product.builder().name("P2").price(BigDecimal.ZERO).build());
+        repository.save(ProductMother.aProductWithoutId()
+                .name("P1")
+                .price(BigDecimal.TEN)
+                .build());
+        repository.save(ProductMother.aProductWithoutId()
+                .name("P2")
+                .price(BigDecimal.ZERO)
+                .build());
 
         List<Product> result = repository.findAll();
 
