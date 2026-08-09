@@ -10,16 +10,16 @@ import java.util.Optional;
 import org.example.hexagonaltemplate.domain.model.Product;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.junit.jupiter.MockitoExtension;
 
+@ExtendWith(MockitoExtension.class)
 class InMemoryProductRepositoryTest {
 
     @SuppressWarnings("NullAway")
+    @InjectMocks
     private InMemoryProductRepository repository;
-
-    @BeforeEach
-    void setUp() {
-        repository = new InMemoryProductRepository();
-    }
 
     @Test
     void save_ShouldGenerateId_WhenIdIsNull() {

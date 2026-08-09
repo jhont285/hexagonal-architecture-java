@@ -1,7 +1,7 @@
 package org.example.hexagonaltemplate.application.usecase;
 
 import java.util.List;
-import java.util.Optional;
+import org.example.hexagonaltemplate.domain.exception.ProductNotFoundException;
 import org.example.hexagonaltemplate.domain.model.Product;
 import org.example.hexagonaltemplate.domain.ports.in.CreateProductUseCase;
 import org.example.hexagonaltemplate.domain.ports.in.GetProductUseCase;
@@ -21,8 +21,8 @@ public class ProductService implements CreateProductUseCase, GetProductUseCase {
     }
 
     @Override
-    public Optional<Product> getProduct(Long id) {
-        return productRepository.findById(id);
+    public Product getProduct(Long id) {
+        return productRepository.findById(id).orElseThrow(() -> new ProductNotFoundException(id));
     }
 
     @Override

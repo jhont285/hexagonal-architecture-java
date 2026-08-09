@@ -2,7 +2,6 @@ package org.example.hexagonaltemplate.application.usecase;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -30,8 +29,15 @@ class ProductServiceTest {
 
     @Test
     void createProduct_ShouldReturnCreatedProduct() {
-        Product product = new Product(null, "Test Product", new BigDecimal("100.00"));
-        Product savedProduct = new Product(1L, "Test Product", new BigDecimal("100.00"));
+        Product product = Product.builder()
+                .name("Test Product")
+                .price(new BigDecimal("100.00"))
+                .build();
+        Product savedProduct = Product.builder()
+                .id(1L)
+                .name("Test Product")
+                .price(new BigDecimal("100.00"))
+                .build();
 
         when(productRepository.save(product)).thenReturn(savedProduct);
 
@@ -45,23 +51,27 @@ class ProductServiceTest {
 
     @Test
     void getProduct_ShouldReturnProduct_WhenExists() {
-        Product product = new Product(1L, "Test Product", new BigDecimal("100.00"));
+        Product product = Product.builder()
+                .id(1L)
+                .name("Test Product")
+                .price(new BigDecimal("100.00"))
+                .build();
         when(productRepository.findById(1L)).thenReturn(Optional.of(product));
 
-        Optional<Product> result = productService.getProduct(1L);
+        Product result = productService.getProduct(1L);
 
-        assertTrue(result.isPresent());
-        assertEquals(1L, result.get().id());
+        assertEquals(1L, result.id());
     }
 
     @Test
     void getAllProducts_ShouldReturnList() {
-        List<Product> products = List.of(new Product(1L, "P1", BigDecimal.TEN));
+        List<Product> products = List.of(
+                Product.builder().id(1L).name("P1").price(BigDecimal.TEN).build());
         when(productRepository.findAll()).thenReturn(products);
 
         List<Product> result = productService.getAllProducts();
 
         assertEquals(1, result.size());
-        assertEquals("P1", result.get(0).name());
+        assertEquals("P1", result.getFirst().name());
     }
 }
