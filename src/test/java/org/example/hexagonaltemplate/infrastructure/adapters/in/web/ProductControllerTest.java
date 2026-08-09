@@ -1,6 +1,15 @@
 package org.example.hexagonaltemplate.infrastructure.adapters.in.web;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.math.BigDecimal;
+import java.util.List;
 import org.example.hexagonaltemplate.domain.exception.DomainException;
 import org.example.hexagonaltemplate.domain.exception.ErrorCode;
 import org.example.hexagonaltemplate.domain.model.Product;
@@ -16,16 +25,6 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-
-import java.math.BigDecimal;
-import java.util.List;
-
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(ProductController.class)
 @Import(ProductMapperImpl.class)
@@ -54,7 +53,7 @@ class ProductControllerTest {
 
         when(createProductUseCase.createProduct(any(Product.class))).thenReturn(createdProduct);
 
-        mockMvc.perform(post("/api/products")
+        mockMvc.perform(post("/v1/api/products")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(productRequest)))
                 .andExpect(status().isCreated())
@@ -67,7 +66,7 @@ class ProductControllerTest {
         Product product = ProductMother.aDefaultProduct().build();
         when(getProductUseCase.getProduct(1L)).thenReturn(product);
 
-        mockMvc.perform(get("/api/products/1"))
+        mockMvc.perform(get("/v1/api/products/1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.name").value("Test Product"));
@@ -79,19 +78,19 @@ class ProductControllerTest {
         when(getProductUseCase.getProduct(productId))
                 .thenThrow(new DomainException(ErrorCode.PRODUCT_NOT_FOUND, productId));
 
-        mockMvc.perform(get("/api/products/1"))
+        mockMvc.perform(get("/v1/api/products/1"))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.type").value("https://api.example.com/errors/not-found"))
-                .andExpect(jsonPath("$.title").value("Product Not Found"))
+                .andExpect(jsonPath("$.type").value("https://api.example.com/errors/HEX-DOM-001"))
+                .andExpect(jsonPath("$.title").value("Domain Rule Violation"))
                 .andExpect(jsonPath("$.status").value(404))
-                .andExpect(jsonPath("$.detail").value("Product with ID 1 not found"));
+                .andExpect(jsonPath("$.detail").value("Product with ID 1 not found."));
     }
 
     @Test
     void createProduct_ShouldReturnBadRequest_WhenInvalidInput() throws Exception {
         ProductRequest invalidRequest = new ProductRequest("", new BigDecimal("-10.00"));
 
-        mockMvc.perform(post("/api/products")
+        mockMvc.perform(post("/v1/api/products")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(invalidRequest)))
                 .andExpect(status().isBadRequest())
@@ -107,7 +106,7 @@ class ProductControllerTest {
         Product product = ProductMother.aDefaultProduct().build();
         when(getProductUseCase.getAllProducts()).thenReturn(List.of(product));
 
-        mockMvc.perform(get("/api/products"))
+        mockMvc.perform(get("/v1/api/products"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value(1))
                 .andExpect(jsonPath("$[0].name").value("Test Product"));
