@@ -18,6 +18,7 @@ This is a professional-grade Spring Boot template following the **Hexagonal Arch
     - **ArchUnit**: Architectural constraints enforcement (layer isolation, naming conventions).
     - **JaCoCo**: Test coverage reporting (configured with 80% minimum threshold).
 - **Mapping**: **MapStruct** for type-safe and efficient object mapping between layers.
+- **Boilerplate Reduction**: **Lombok** integration with restricted annotation usage for cleaner code.
 - **License**: MIT License.
 ## 📁 Project Structure
 ```text
@@ -40,7 +41,7 @@ src/main/java/org/example/hexagonaltemplate/
 - **Static Analysis**: Checkstyle, PMD, SpotBugs, ErrorProne, NullAway, Spotless
 - **Documentation**: SpringDoc OpenAPI v2
 - **Testing**: JUnit 5, Mockito, ArchUnit, JaCoCo
-- **Utilities**: MapStruct, Apache Commons Lang3
+- **Utilities**: Lombok, MapStruct, Apache Commons Lang3
 ## ⚙️ How to Run
 ### Build and Test
 To run all tests and static analysis checks:
