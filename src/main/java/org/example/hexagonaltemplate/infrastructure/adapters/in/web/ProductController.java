@@ -2,11 +2,11 @@ package org.example.hexagonaltemplate.infrastructure.adapters.in.web;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.example.hexagonaltemplate.domain.model.Product;
 import org.example.hexagonaltemplate.domain.ports.in.CreateProductUseCase;
@@ -24,9 +24,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/products")
+@RequestMapping("v1/api/products")
 @Tag(name = "Products", description = "Operations related to products")
 public class ProductController {
     private final CreateProductUseCase createProductUseCase;
@@ -52,7 +54,23 @@ public class ProductController {
     @ApiResponse(
             responseCode = "404",
             description = "Product not found",
-            content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
+            content =
+                    @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class),
+                            examples =
+                                    @ExampleObject(
+                                            name = "HEX-DOM-001",
+                                            summary = "Product not found error",
+                                            value ="""
+                                    {
+                                      "type": "https://api.example.com/errors/HEX-DOM-001",
+                                      "title": "Domain Rule Violation",
+                                      "status": 404,
+                                      "detail": "Product with ID 1 not found.",
+                                      "internal_code": "HEX-DOM-001"
+                                    }
+                                    """)))
     public ProductResponse getProductById(@PathVariable Long id) {
         Product product = getProductUseCase.getProduct(id);
         return productMapper.toResponse(product);

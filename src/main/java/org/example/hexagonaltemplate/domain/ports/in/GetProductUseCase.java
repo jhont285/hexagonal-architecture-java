@@ -1,7 +1,8 @@
 package org.example.hexagonaltemplate.domain.ports.in;
 
 import java.util.List;
-import org.example.hexagonaltemplate.domain.exception.ProductNotFoundException;
+import org.example.hexagonaltemplate.domain.exception.DomainException;
+import org.example.hexagonaltemplate.domain.exception.ErrorCode;
 import org.example.hexagonaltemplate.domain.model.Product;
 
 public interface GetProductUseCase {
@@ -10,7 +11,7 @@ public interface GetProductUseCase {
      *
      * @param id The product identifier.
      * @return The found product.
-     * @throws ProductNotFoundException If the product is not found.
+     * @throws DomainException if the product is not found (Code: {@link ErrorCode#PRODUCT_NOT_FOUND}).
      */
     Product getProduct(Long id);
 

@@ -1,11 +1,11 @@
 package org.example.hexagonaltemplate.architecture;
 
-import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
-import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
-
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
+
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 @AnalyzeClasses(
         packages = "org.example.hexagonaltemplate",
@@ -47,9 +47,9 @@ public class HexagonalArchitectureTest {
             .and()
             .areNotInterfaces()
             .and()
-            .haveSimpleNameNotEndingWith("Request")
+            .areNotRecords()
             .and()
-            .haveSimpleNameNotEndingWith("Response")
+            .areTopLevelClasses()
             .should()
             .haveSimpleNameEndingWith("Adapter")
             .orShould()
@@ -59,7 +59,9 @@ public class HexagonalArchitectureTest {
             .orShould()
             .haveSimpleNameEndingWith("MapperImpl")
             .orShould()
-            .haveSimpleNameEndingWith("Handler");
+            .haveSimpleNameEndingWith("Handler")
+            .orShould()
+            .haveSimpleNameEndingWith("ErrorCode");
 
     @ArchTest
     static final ArchRule domain_should_not_use_jakarta_persistence = noClasses()

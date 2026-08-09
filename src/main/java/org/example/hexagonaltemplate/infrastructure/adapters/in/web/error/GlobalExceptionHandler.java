@@ -3,7 +3,9 @@ package org.example.hexagonaltemplate.infrastructure.adapters.in.web.error;
 import java.net.URI;
 import java.util.List;
 import java.util.Map;
-import org.example.hexagonaltemplate.domain.exception.ProductNotFoundException;
+import org.example.hexagonaltemplate.domain.exception.DomainException;
+import org.example.hexagonaltemplate.domain.exception.ErrorCode;
+import org.jspecify.annotations.NonNull;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -18,21 +20,18 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
-    @ExceptionHandler(ProductNotFoundException.class)
-    public ProblemDetail handleProductNotFoundException(ProductNotFoundException ex) {
-        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
-        problemDetail.setTitle("Product Not Found");
-        problemDetail.setType(URI.create("https://api.example.com/errors/not-found"));
-        return problemDetail;
-    }
-
     @Override
     protected ResponseEntity<Object> handleMethodArgumentNotValid(
-            MethodArgumentNotValidException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+            MethodArgumentNotValidException ex,
+            @NonNull HttpHeaders headers,
+            @NonNull HttpStatusCode status,
+            @NonNull WebRequest request) {
 
         ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(status, "Input validation failed");
-        problemDetail.setTitle("Constraint Violation");
-        problemDetail.setType(URI.create("https://api.example.com/errors/validation-failed"));
+        problemDetail.setTitle(InfraErrorCode.VALIDATION_FAILED.getMessage());
+        problemDetail.setType(
+                URI.create("https://api.example.com/errors/" + InfraErrorCode.VALIDATION_FAILED.getCode()));
+        problemDetail.setProperty("internal_code", InfraErrorCode.VALIDATION_FAILED.getCode());
 
         List<Map<String, String>> errors = ex.getBindingResult().getFieldErrors().stream()
                 .map(f -> Map.of(
@@ -46,11 +45,22 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return handleExceptionInternal(ex, problemDetail, headers, status, request);
     }
 
-    @ExceptionHandler(Exception.class)
-    public ProblemDetail handleGlobalException(Exception ex, WebRequest request) {
-        ProblemDetail problemDetail =
-                ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, ex.getMessage());
-        problemDetail.setTitle("Internal Server Error");
+    @ExceptionHandler(DomainException.class)
+    public ProblemDetail handleDomainException(DomainException ex) {
+        HttpStatus status = mapToHttpStatus(ex.getErrorCode());
+
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(status, ex.getMessage());
+        problemDetail.setTitle("Domain Rule Violation");
+        problemDetail.setType(
+                URI.create("https://api.example.com/errors/" + ex.getErrorCode().getCode()));
+        problemDetail.setProperty("internal_code", ex.getErrorCode().getCode());
         return problemDetail;
+    }
+
+    private HttpStatus mapToHttpStatus(ErrorCode errorCode) {
+        return switch (errorCode) {
+            case PRODUCT_NOT_FOUND -> HttpStatus.NOT_FOUND;
+            case INVALID_PRODUCT_PRICE -> HttpStatus.BAD_REQUEST;
+        };
     }
 }
