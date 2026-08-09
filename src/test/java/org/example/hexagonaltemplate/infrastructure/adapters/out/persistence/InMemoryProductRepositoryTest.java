@@ -8,7 +8,6 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 import org.example.hexagonaltemplate.domain.model.Product;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -23,7 +22,10 @@ class InMemoryProductRepositoryTest {
 
     @Test
     void save_ShouldGenerateId_WhenIdIsNull() {
-        Product product = new Product(null, "Test Product", new BigDecimal("100.00"));
+        Product product = Product.builder()
+                .name("Test Product")
+                .price(new BigDecimal("100.00"))
+                .build();
 
         Product savedProduct = repository.save(product);
 
@@ -34,7 +36,11 @@ class InMemoryProductRepositoryTest {
 
     @Test
     void save_ShouldUseExistingId_WhenIdIsProvided() {
-        Product product = new Product(99L, "Existing Product", new BigDecimal("50.00"));
+        Product product = Product.builder()
+                .id(99L)
+                .name("Existing Product")
+                .price(new BigDecimal("50.00"))
+                .build();
 
         Product savedProduct = repository.save(product);
 
@@ -49,7 +55,10 @@ class InMemoryProductRepositoryTest {
 
     @Test
     void findById_ShouldReturnProduct_WhenFound() {
-        Product product = new Product(null, "Test Product", new BigDecimal("100.00"));
+        Product product = Product.builder()
+                .name("Test Product")
+                .price(new BigDecimal("100.00"))
+                .build();
         Product saved = repository.save(product);
         Long id = saved.id();
         assertNotNull(id);
@@ -62,8 +71,8 @@ class InMemoryProductRepositoryTest {
 
     @Test
     void findAll_ShouldReturnAllProducts() {
-        repository.save(new Product(null, "P1", BigDecimal.TEN));
-        repository.save(new Product(null, "P2", BigDecimal.ZERO));
+        repository.save(Product.builder().name("P1").price(BigDecimal.TEN).build());
+        repository.save(Product.builder().name("P2").price(BigDecimal.ZERO).build());
 
         List<Product> result = repository.findAll();
 
