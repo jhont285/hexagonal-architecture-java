@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import org.example.hexagonaltemplate.domain.model.Product;
 import org.example.hexagonaltemplate.domain.model.ProductMother;
 import org.junit.jupiter.api.Test;
@@ -37,20 +38,21 @@ class InMemoryProductRepositoryTest {
 
     @Test
     void save_ShouldUseExistingId_WhenIdIsProvided() {
+        UUID id = UUID.randomUUID();
         Product product = ProductMother.aDefaultProduct()
-                .id(99L)
+                .id(id)
                 .name("Existing Product")
                 .price(new BigDecimal("50.00"))
                 .build();
 
         Product savedProduct = repository.save(product);
 
-        assertEquals(99L, savedProduct.id());
+        assertEquals(id, savedProduct.id());
     }
 
     @Test
     void findById_ShouldReturnEmpty_WhenNotFound() {
-        Optional<Product> result = repository.findById(1L);
+        Optional<Product> result = repository.findById(UUID.randomUUID());
         assertTrue(result.isEmpty());
     }
 
@@ -61,7 +63,7 @@ class InMemoryProductRepositoryTest {
                 .price(new BigDecimal("100.00"))
                 .build();
         Product saved = repository.save(product);
-        Long id = saved.id();
+        UUID id = saved.id();
         assertNotNull(id);
 
         Optional<Product> result = repository.findById(id);

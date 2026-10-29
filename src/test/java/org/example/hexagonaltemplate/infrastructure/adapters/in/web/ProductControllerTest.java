@@ -10,6 +10,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.UUID;
+import org.example.hexagonaltemplate.domain.command.CreateProductCommand;
 import org.example.hexagonaltemplate.domain.exception.DomainException;
 import org.example.hexagonaltemplate.domain.exception.ErrorCode;
 import org.example.hexagonaltemplate.domain.model.Product;
@@ -17,7 +19,7 @@ import org.example.hexagonaltemplate.domain.model.ProductMother;
 import org.example.hexagonaltemplate.domain.ports.in.CreateProductUseCase;
 import org.example.hexagonaltemplate.domain.ports.in.GetProductUseCase;
 import org.example.hexagonaltemplate.infrastructure.adapters.in.web.dto.ProductRequest;
-import org.example.hexagonaltemplate.infrastructure.adapters.in.web.mapper.ProductMapperImpl;
+import org.example.hexagonaltemplate.infrastructure.adapters.in.web.mapper.InfraProductMapperImpl;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -27,7 +29,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(ProductController.class)
-@Import(ProductMapperImpl.class)
+@Import(InfraProductMapperImpl.class)
 class ProductControllerTest {
 
     @Autowired
@@ -51,7 +53,8 @@ class ProductControllerTest {
         ProductRequest productRequest = new ProductRequest("Test Product", new BigDecimal("100.00"));
         Product createdProduct = ProductMother.aDefaultProduct().build();
 
-        when(createProductUseCase.createProduct(any(Product.class))).thenReturn(createdProduct);
+        when(createProductUseCase.createProduct(any(CreateProductCommand.class)))
+                .thenReturn(createdProduct);
 
         mockMvc.perform(post("/v1/api/products")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -63,27 +66,27 @@ class ProductControllerTest {
 
     @Test
     void getProductById_ShouldReturnProduct_WhenExists() throws Exception {
+        UUID id = UUID.randomUUID();
         Product product = ProductMother.aDefaultProduct().build();
-        when(getProductUseCase.getProduct(1L)).thenReturn(product);
+        when(getProductUseCase.getProduct(id)).thenReturn(product);
 
-        mockMvc.perform(get("/v1/api/products/1"))
+        mockMvc.perform(get("/v1/api/products/" + id))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.id").value(id))
                 .andExpect(jsonPath("$.name").value("Test Product"));
     }
 
     @Test
     void getProductById_ShouldReturnNotFound_WhenNotExists() throws Exception {
-        long productId = 1;
-        when(getProductUseCase.getProduct(productId))
-                .thenThrow(new DomainException(ErrorCode.PRODUCT_NOT_FOUND, productId));
+        UUID id = UUID.randomUUID();
+        when(getProductUseCase.getProduct(id)).thenThrow(new DomainException(ErrorCode.PRODUCT_NOT_FOUND, id));
 
-        mockMvc.perform(get("/v1/api/products/1"))
+        mockMvc.perform(get("/v1/api/products/" + id))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.type").value("https://api.example.com/errors/HEX-DOM-001"))
                 .andExpect(jsonPath("$.title").value("Domain Rule Violation"))
                 .andExpect(jsonPath("$.status").value(404))
-                .andExpect(jsonPath("$.detail").value("Product with ID 1 not found."));
+                .andExpect(jsonPath("$.detail").value("Product with ID %s not found.".formatted(id)));
     }
 
     @Test

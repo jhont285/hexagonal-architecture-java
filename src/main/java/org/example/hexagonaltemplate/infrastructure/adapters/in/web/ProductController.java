@@ -8,13 +8,15 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.example.hexagonaltemplate.domain.command.CreateProductCommand;
 import org.example.hexagonaltemplate.domain.model.Product;
 import org.example.hexagonaltemplate.domain.ports.in.CreateProductUseCase;
 import org.example.hexagonaltemplate.domain.ports.in.GetProductUseCase;
 import org.example.hexagonaltemplate.infrastructure.adapters.in.web.dto.ProductRequest;
 import org.example.hexagonaltemplate.infrastructure.adapters.in.web.dto.ProductResponse;
-import org.example.hexagonaltemplate.infrastructure.adapters.in.web.mapper.ProductMapper;
+import org.example.hexagonaltemplate.infrastructure.adapters.in.web.mapper.InfraProductMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -32,16 +34,16 @@ import org.springframework.web.bind.annotation.RestController;
 public class ProductController {
     private final CreateProductUseCase createProductUseCase;
     private final GetProductUseCase getProductUseCase;
-    private final ProductMapper productMapper;
+    private final InfraProductMapper infraProductMapper;
 
     @PostMapping
     @Operation(summary = "Create a new product")
     @ApiResponse(responseCode = "201", description = "Product created successfully")
     @ResponseStatus(HttpStatus.CREATED)
     public ProductResponse createProduct(@Valid @RequestBody ProductRequest productRequest) {
-        Product product = productMapper.toDomain(productRequest);
-        Product createdProduct = createProductUseCase.createProduct(product);
-        return productMapper.toResponse(createdProduct);
+        CreateProductCommand command = infraProductMapper.toCommand(productRequest);
+        Product createdProduct = createProductUseCase.createProduct(command);
+        return infraProductMapper.toResponse(createdProduct);
     }
 
     @GetMapping("/{id}")
@@ -71,16 +73,16 @@ public class ProductController {
                                       "internal_code": "HEX-DOM-001"
                                     }
                                     """)))
-    public ProductResponse getProductById(@PathVariable Long id) {
+    public ProductResponse getProductById(@PathVariable UUID id) {
         Product product = getProductUseCase.getProduct(id);
-        return productMapper.toResponse(product);
+        return infraProductMapper.toResponse(product);
     }
 
     @GetMapping
     @Operation(summary = "Get all products")
     public List<ProductResponse> getAllProducts() {
         return getProductUseCase.getAllProducts().stream()
-                .map(productMapper::toResponse)
+                .map(infraProductMapper::toResponse)
                 .toList();
     }
 }

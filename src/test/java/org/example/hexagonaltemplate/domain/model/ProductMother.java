@@ -1,6 +1,7 @@
 package org.example.hexagonaltemplate.domain.model;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
@@ -8,7 +9,7 @@ import lombok.NoArgsConstructor;
 public class ProductMother {
 
     public static Product.ProductBuilder aDefaultProduct() {
-        return Product.builder().id(1L).name("Test Product").price(new BigDecimal("100.00"));
+        return Product.builder().id(UUID.randomUUID()).name("Test Product").price(new BigDecimal("100.00"));
     }
 
     public static Product.ProductBuilder aProductWithoutId() {
