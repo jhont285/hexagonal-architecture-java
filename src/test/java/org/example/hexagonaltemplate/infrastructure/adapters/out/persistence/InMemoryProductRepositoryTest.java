@@ -1,7 +1,6 @@
 package org.example.hexagonaltemplate.infrastructure.adapters.out.persistence;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.math.BigDecimal;
@@ -23,21 +22,7 @@ class InMemoryProductRepositoryTest {
     private InMemoryProductRepository repository;
 
     @Test
-    void save_ShouldGenerateId_WhenIdIsNull() {
-        Product product = ProductMother.aProductWithoutId()
-                .name("Test Product")
-                .price(new BigDecimal("100.00"))
-                .build();
-
-        Product savedProduct = repository.save(product);
-
-        assertNotNull(savedProduct.id());
-        assertEquals(1L, savedProduct.id());
-        assertEquals("Test Product", savedProduct.name());
-    }
-
-    @Test
-    void save_ShouldUseExistingId_WhenIdIsProvided() {
+    void save_ShouldReturnSameProduct() {
         UUID id = UUID.randomUUID();
         Product product = ProductMother.aDefaultProduct()
                 .id(id)
@@ -48,6 +33,20 @@ class InMemoryProductRepositoryTest {
         Product savedProduct = repository.save(product);
 
         assertEquals(id, savedProduct.id());
+        assertEquals("Existing Product", savedProduct.name());
+    }
+
+    @Test
+    void save_ShouldOverwrite_WhenIdAlreadyExists() {
+        UUID id = UUID.randomUUID();
+        repository.save(ProductMother.aDefaultProduct().id(id).name("Old").build());
+        repository.save(ProductMother.aDefaultProduct().id(id).name("New").build());
+
+        Optional<Product> result = repository.findById(id);
+
+        assertTrue(result.isPresent());
+        assertEquals("New", result.get().name());
+        assertEquals(1, repository.findAll().size());
     }
 
     @Test
@@ -58,30 +57,18 @@ class InMemoryProductRepositoryTest {
 
     @Test
     void findById_ShouldReturnProduct_WhenFound() {
-        Product product = ProductMother.aProductWithoutId()
-                .name("Test Product")
-                .price(new BigDecimal("100.00"))
-                .build();
-        Product saved = repository.save(product);
-        UUID id = saved.id();
-        assertNotNull(id);
+        Product saved = repository.save(ProductMother.aDefaultProduct().build());
 
-        Optional<Product> result = repository.findById(id);
+        Optional<Product> result = repository.findById(saved.id());
 
         assertTrue(result.isPresent());
-        assertEquals(id, result.get().id());
+        assertEquals(saved, result.get());
     }
 
     @Test
     void findAll_ShouldReturnAllProducts() {
-        repository.save(ProductMother.aProductWithoutId()
-                .name("P1")
-                .price(BigDecimal.TEN)
-                .build());
-        repository.save(ProductMother.aProductWithoutId()
-                .name("P2")
-                .price(BigDecimal.ZERO)
-                .build());
+        repository.save(ProductMother.aDefaultProduct().name("P1").build());
+        repository.save(ProductMother.aDefaultProduct().name("P2").build());
 
         List<Product> result = repository.findAll();
 

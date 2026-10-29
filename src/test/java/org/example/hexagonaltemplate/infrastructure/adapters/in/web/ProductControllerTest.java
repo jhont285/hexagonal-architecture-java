@@ -52,6 +52,7 @@ class ProductControllerTest {
     void createProduct_ShouldReturnCreated() throws Exception {
         ProductRequest productRequest = new ProductRequest("Test Product", new BigDecimal("100.00"));
         Product createdProduct = ProductMother.aDefaultProduct().build();
+        String expectedId = String.valueOf(createdProduct.id());
 
         when(createProductUseCase.createProduct(any(CreateProductCommand.class)))
                 .thenReturn(createdProduct);
@@ -60,19 +61,19 @@ class ProductControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(productRequest)))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.id").value(expectedId))
                 .andExpect(jsonPath("$.name").value("Test Product"));
     }
 
     @Test
     void getProductById_ShouldReturnProduct_WhenExists() throws Exception {
         UUID id = UUID.randomUUID();
-        Product product = ProductMother.aDefaultProduct().build();
+        Product product = ProductMother.aDefaultProduct().id(id).build();
         when(getProductUseCase.getProduct(id)).thenReturn(product);
 
         mockMvc.perform(get("/v1/api/products/" + id))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(id))
+                .andExpect(jsonPath("$.id").value(id.toString()))
                 .andExpect(jsonPath("$.name").value("Test Product"));
     }
 
@@ -107,11 +108,12 @@ class ProductControllerTest {
     @Test
     void getAllProducts_ShouldReturnList() throws Exception {
         Product product = ProductMother.aDefaultProduct().build();
+        String expectedId = String.valueOf(product.id());
         when(getProductUseCase.getAllProducts()).thenReturn(List.of(product));
 
         mockMvc.perform(get("/v1/api/products"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].id").value(1))
+                .andExpect(jsonPath("$[0].id").value(expectedId))
                 .andExpect(jsonPath("$[0].name").value("Test Product"));
     }
 }

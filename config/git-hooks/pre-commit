@@ -1,0 +1,25 @@
+#!/bin/sh
+# Formats staged Java files with Spotless before each commit.
+# Install once per clone: git config core.hooksPath config/git-hooks
+
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR -- '*.java')
+[ -z "$staged" ] && exit 0
+
+# Files with unstaged hunks can't be re-staged without committing those hunks too,
+# so only verify them instead of rewriting.
+partial=$(git diff --name-only -- $staged)
+if [ -n "$partial" ]; then
+    if ! ./gradlew spotlessCheck -q; then
+        echo "pre-commit: formatting issues found, and these files have unstaged changes:"
+        echo "$partial" | sed 's/^/  /'
+        echo "Run ./gradlew spotlessApply, review, stage and commit again."
+        exit 1
+    fi
+    exit 0
+fi
+
+echo "pre-commit: formatting staged Java files with Spotless..."
+./gradlew spotlessApply -q || exit 1
+git add -- $staged

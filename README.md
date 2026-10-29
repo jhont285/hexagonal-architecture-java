@@ -48,6 +48,11 @@ To run all tests and static analysis checks:
 ```bash
 ./gradlew check
 ```
+### Git Hooks
+A pre-commit hook formats staged Java files with Spotless. Enable it once per clone:
+```bash
+git config core.hooksPath config/git-hooks
+```
 ### Run the Application
 ```bash
 ./gradlew bootRun

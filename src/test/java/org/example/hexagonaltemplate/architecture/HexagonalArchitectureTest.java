@@ -78,6 +78,9 @@ public class HexagonalArchitectureTest {
                     .domainModels("org.example.hexagonaltemplate.domain.model..")
                     .domainServices(
                             "org.example.hexagonaltemplate.domain.service..",
+                            "org.example.hexagonaltemplate.domain.command..",
+                            "org.example.hexagonaltemplate.domain.query..",
+                            "org.example.hexagonaltemplate.domain.mapper..",
                             "org.example.hexagonaltemplate.domain.exception..",
                             "org.example.hexagonaltemplate.domain.ports..")
                     .applicationServices("org.example.hexagonaltemplate.application..")
