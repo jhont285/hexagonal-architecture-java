@@ -11,6 +11,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ./gradlew test --tests '*ProductControllerTest.createProduct_ShouldReturnCreated'
 ./gradlew bootRun                  # http://localhost:8080, Swagger UI at /swagger-ui.html
 ./gradlew spotlessApply            # format (Palantir Java Format)
+./gradlew test -PupdateOpenApi     # regenerate the committed OpenAPI contract
 ```
 
 - Every `JavaCompile` task depends on `spotlessApply`, so compiling reformats source files in place. Expect formatting diffs after any build.
@@ -50,3 +51,4 @@ Domain types: models and commands are Java `record`s with Lombok `@Builder`. IDs
 - Tests use the Object Mother pattern (`ProductMother`, `CreateProductCommandMother` in matching test packages) returning Lombok builders, e.g. `ProductMother.aDefaultProduct().build()`.
 - Controller tests use `@WebMvcTest` + `@Import(InfraProductMapperImpl.class)` + `@MockitoBean` for the use-case ports. Fields injected by the framework carry `@SuppressWarnings("NullAway")`.
 - MapStruct-generated `*MapperImpl` classes are excluded from SpotBugs and NullAway.
+- OpenAPI contract: `src/test/resources/openapi/openapi.json` is the committed API contract. `OpenApiContractTest` fails if the SpringDoc-generated spec differs (reporting breaking changes via openapi-diff), and `ProductControllerTest` validates every response against it (swagger-request-validator). After an intentional API change, run `./gradlew test -PupdateOpenApi` and commit the updated file. Error responses are reusable components registered in `web/error/ErrorResponsesOpenApiAdapter`; reference them with `@ApiResponse(responseCode = "404", ref = NOT_FOUND)` (add new ones there).

@@ -1,8 +1,10 @@
 package org.example.hexagonaltemplate.infrastructure.adapters.in.web;
 
+import static org.example.hexagonaltemplate.infrastructure.adapters.in.web.error.ErrorResponsesOpenApiAdapter.BAD_REQUEST;
+import static org.example.hexagonaltemplate.infrastructure.adapters.in.web.error.ErrorResponsesOpenApiAdapter.NOT_FOUND;
+
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -18,7 +20,6 @@ import org.example.hexagonaltemplate.infrastructure.adapters.in.web.dto.ProductR
 import org.example.hexagonaltemplate.infrastructure.adapters.in.web.dto.ProductResponse;
 import org.example.hexagonaltemplate.infrastructure.adapters.in.web.mapper.InfraProductMapper;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -39,6 +40,7 @@ public class ProductController {
     @PostMapping
     @Operation(summary = "Create a new product")
     @ApiResponse(responseCode = "201", description = "Product created successfully")
+    @ApiResponse(responseCode = "400", ref = BAD_REQUEST)
     @ResponseStatus(HttpStatus.CREATED)
     public ProductResponse createProduct(@Valid @RequestBody ProductRequest productRequest) {
         CreateProductCommand command = infraProductMapper.toCommand(productRequest);
@@ -52,27 +54,7 @@ public class ProductController {
             responseCode = "200",
             description = "Product found",
             content = @Content(schema = @Schema(implementation = ProductResponse.class)))
-    @ApiResponse(
-            responseCode = "404",
-            description = "Product not found",
-            content =
-                    @Content(
-                            mediaType = "application/problem+json",
-                            schema = @Schema(implementation = ProblemDetail.class),
-                            examples =
-                                    @ExampleObject(
-                                            name = "HEX-DOM-001",
-                                            summary = "Product not found error",
-                                            value =
-                                                    """
-                                    {
-                                      "type": "https://api.example.com/errors/HEX-DOM-001",
-                                      "title": "Domain Rule Violation",
-                                      "status": 404,
-                                      "detail": "Product with ID 1 not found.",
-                                      "internal_code": "HEX-DOM-001"
-                                    }
-                                    """)))
+    @ApiResponse(responseCode = "404", ref = NOT_FOUND)
     public ProductResponse getProductById(@PathVariable UUID id) {
         Product product = getProductUseCase.getProduct(id);
         return infraProductMapper.toResponse(product);

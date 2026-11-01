@@ -74,6 +74,10 @@ dependencies {
 
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'com.tngtech.archunit:archunit-junit5:1.3.0'
+
+    // OpenAPI contract testing
+    testImplementation 'org.openapitools.openapidiff:openapi-diff-core:2.1.7'
+    testImplementation 'com.atlassian.oai:swagger-request-validator-mockmvc:2.46.1'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 
     errorprone 'com.uber.nullaway:nullaway:0.12.3'
@@ -91,6 +95,7 @@ tasks.withType(JavaCompile).configureEach {
     if (name.contains("Test")) {
         options.errorprone.disable("NullAway")
     }
+    dependsOn(tasks.named('spotlessApply'))
 }
 
 tasks.withType(Jar).configureEach {
@@ -102,6 +107,8 @@ tasks.withType(Jar).configureEach {
 tasks.named('test') {
     useJUnitPlatform()
     finalizedBy jacocoTestReport
+    // ./gradlew test -PupdateOpenApi regenerates the committed OpenAPI contract
+    systemProperty 'openapi.update', providers.gradleProperty('updateOpenApi').isPresent()
 }
 
 jacoco {
@@ -147,9 +154,5 @@ tasks.withType(Pmd).configureEach {
 
 tasks.withType(com.github.spotbugs.snom.SpotBugsTask).configureEach {
     mustRunAfter tasks.named('spotlessApply')
-}
-
-tasks.withType(JavaCompile).configureEach {
-    dependsOn(tasks.named('spotlessApply'))
 }
 
