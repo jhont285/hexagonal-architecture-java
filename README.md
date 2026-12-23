@@ -57,6 +57,8 @@ git config core.hooksPath config/git-hooks
 ```bash
 ./gradlew bootRun
 ```
+In IntelliJ IDEA, open the project, wait for the Gradle sync to finish, select the shared **Run App** configuration and press ▶ (or the debug button). Gradle downloads JDK 21 if it is missing, but needs Java 17 or later to start.
+
 The API will be available at `http://localhost:8080`.
 ### API Documentation
 Access the Swagger UI at:
