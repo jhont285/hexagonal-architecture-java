@@ -8,8 +8,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.atlassian.oai.validator.OpenApiInteractionValidator;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
@@ -24,19 +22,16 @@ import org.example.hexagonaltemplate.infrastructure.adapters.in.web.dto.ProductR
 import org.example.hexagonaltemplate.infrastructure.adapters.in.web.mapper.InfraProductMapperImpl;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import tools.jackson.databind.json.JsonMapper;
 
 @WebMvcTest(ProductController.class)
 @Import(InfraProductMapperImpl.class)
 class ProductControllerTest {
-
-    private static final OpenApiInteractionValidator CONTRACT = OpenApiInteractionValidator.createForSpecificationUrl(
-                    OpenApiContractTest.CONTRACT_RESOURCE)
-            .build();
 
     @Autowired
     @SuppressWarnings("NullAway")
@@ -44,7 +39,7 @@ class ProductControllerTest {
 
     @Autowired
     @SuppressWarnings("NullAway")
-    private ObjectMapper objectMapper;
+    private JsonMapper jsonMapper;
 
     @MockitoBean
     @SuppressWarnings("NullAway")
@@ -65,9 +60,9 @@ class ProductControllerTest {
 
         mockMvc.perform(post("/v1/api/products")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(productRequest)))
+                        .content(jsonMapper.writeValueAsString(productRequest)))
                 .andExpect(status().isCreated())
-                .andExpect(openApi().isValid(CONTRACT))
+                .andExpect(openApi().isValid(ContractValidators.CONTRACT))
                 .andExpect(jsonPath("$.id").value(expectedId))
                 .andExpect(jsonPath("$.name").value("Test Product"));
     }
@@ -80,7 +75,7 @@ class ProductControllerTest {
 
         mockMvc.perform(get("/v1/api/products/" + id))
                 .andExpect(status().isOk())
-                .andExpect(openApi().isValid(CONTRACT))
+                .andExpect(openApi().isValid(ContractValidators.CONTRACT))
                 .andExpect(jsonPath("$.id").value(id.toString()))
                 .andExpect(jsonPath("$.name").value("Test Product"));
     }
@@ -92,7 +87,7 @@ class ProductControllerTest {
 
         mockMvc.perform(get("/v1/api/products/" + id))
                 .andExpect(status().isNotFound())
-                .andExpect(openApi().isValid(CONTRACT))
+                .andExpect(openApi().isValid(ContractValidators.CONTRACT))
                 .andExpect(jsonPath("$.type").value("https://api.example.com/errors/HEX-DOM-001"))
                 .andExpect(jsonPath("$.title").value("Domain Rule Violation"))
                 .andExpect(jsonPath("$.status").value(404))
@@ -105,9 +100,9 @@ class ProductControllerTest {
 
         mockMvc.perform(post("/v1/api/products")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(invalidRequest)))
+                        .content(jsonMapper.writeValueAsString(invalidRequest)))
                 .andExpect(status().isBadRequest())
-                .andExpect(openApi().isValid(CONTRACT))
+                .andExpect(openApi().isValid(ContractValidators.RESPONSE_CONTRACT))
                 .andExpect(jsonPath("$.title").value("Constraint Violation"))
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.errors").isArray())
@@ -123,7 +118,7 @@ class ProductControllerTest {
 
         mockMvc.perform(get("/v1/api/products"))
                 .andExpect(status().isOk())
-                .andExpect(openApi().isValid(CONTRACT))
+                .andExpect(openApi().isValid(ContractValidators.CONTRACT))
                 .andExpect(jsonPath("$[0].id").value(expectedId))
                 .andExpect(jsonPath("$[0].name").value("Test Product"));
     }

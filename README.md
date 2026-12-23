@@ -3,7 +3,7 @@
 This is a professional-grade Spring Boot template following the **Hexagonal Architecture** (Ports and Adapters) pattern. It is designed to be production-ready, featuring a robust static analysis toolchain, standardized error handling, and comprehensive documentation.
 ## 🚀 Features
 - **Hexagonal Architecture**: Clear separation of concerns between Domain, Application, and Infrastructure layers.
-- **Java 21 & Spring Boot 3.5**: Leveraging the latest features of the Java ecosystem.
+- **Java 21 & Spring Boot 4.2**: Leveraging the latest features of the Java ecosystem.
 - **Static Analysis Toolchain**:
     - **Checkstyle**: Enforces naming conventions and structural constraints.
     - **PMD**: Detects source-level anti-patterns and best practices.
@@ -36,7 +36,7 @@ src/main/java/org/example/hexagonaltemplate/
 ```
 ## 🛠 Tech Stack
 - **JDK**: 21
-- **Framework**: Spring Boot 3.5.10
+- **Framework**: Spring Boot 4.2.1
 - **Build Tool**: Gradle
 - **Static Analysis**: Checkstyle, PMD, SpotBugs, ErrorProne, NullAway, Spotless
 - **Documentation**: SpringDoc OpenAPI v2

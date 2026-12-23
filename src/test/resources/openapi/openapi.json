@@ -213,11 +213,13 @@
         "properties" : {
           "name" : {
             "type" : "string",
-            "example" : "Smartphone"
+            "example" : "Smartphone",
+            "minLength" : 1
           },
           "price" : {
             "type" : "number",
-            "example" : 999.99
+            "example" : 999.99,
+            "exclusiveMinimum" : 0
           }
         },
         "required" : [ "name" ]
