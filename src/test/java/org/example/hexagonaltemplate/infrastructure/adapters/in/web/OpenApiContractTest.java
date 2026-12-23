@@ -36,7 +36,8 @@ class OpenApiContractTest {
     private MockMvc mockMvc;
 
     @Test
-    @SuppressWarnings("PMD.LawOfDemeter") // fluent MockMvc chain
+    // fluent MockMvc chain; the branches choose between updating and checking the contract
+    @SuppressWarnings({"PMD.LawOfDemeter", "PMD.ControlFlowInTest"})
     void generatedSpec_ShouldMatchCommittedContract() throws Exception {
         String current = mockMvc.perform(get("/v3/api-docs"))
                 .andExpect(status().isOk())

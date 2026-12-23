@@ -6,5 +6,8 @@ import jakarta.validation.constraints.Positive;
 import java.math.BigDecimal;
 
 public record ProductRequest(
-        @Schema(example = "Smartphone") @NotBlank(message = "Name is required") String name,
-        @Schema(example = "999.99") @Positive(message = "Price must be positive") BigDecimal price) {}
+        @Schema(example = "Smartphone") @NotBlank(message = "Name is required")
+        String name,
+
+        @Schema(example = "999.99") @Positive(message = "Price must be positive")
+        BigDecimal price) {}

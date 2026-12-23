@@ -20,6 +20,8 @@
         <exclude name="UnusedPrivateField"/>
         <exclude name="UnusedPrivateMethod"/>
         <exclude name="UnusedFormalParameter"/>
+        <!-- Use case ports with a single method are contracts, not lambdas -->
+        <exclude name="ImplicitFunctionalInterface"/>
     </rule>
 
     <rule ref="category/java/codestyle.xml">
@@ -46,11 +48,13 @@
         <exclude name="ClassNamingConventions"/>
         <exclude name="FormalParameterNamingConventions"/>
         <exclude name="LocalVariableNamingConventions"/>
+        <!-- We declare variables where they are first used -->
+        <exclude name="LocalVariableDeclarationShouldBeAtStartOfBlock"/>
     </rule>
 
     <rule ref="category/java/design.xml">
         <!-- Spring Boot Application class is not a utility class -->
-        <exclude name="UseUtilityClass"/>
+        <exclude name="InstantiableUtilityClass"/>
         <!-- Misconfigured in PMD 7 if no packages specified -->
         <exclude name="LoosePackageCoupling"/>
     </rule>

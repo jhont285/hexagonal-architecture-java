@@ -38,12 +38,7 @@ public class ErrorResponsesOpenApiAdapter implements OpenApiCustomizer {
         ModelConverters.getInstance(true).readAll(ProblemResponse.class).forEach(components::addSchemas);
 
         components.addResponses(
-                NOT_FOUND,
-                problemResponse(
-                        "Resource not found",
-                        "HEX-DOM-001",
-                        "Product not found error",
-                        """
+                NOT_FOUND, problemResponse("Resource not found", "HEX-DOM-001", "Product not found error", """
                         {
                           "type": "https://api.example.com/errors/HEX-DOM-001",
                           "title": "Domain Rule Violation",
@@ -53,13 +48,7 @@ public class ErrorResponsesOpenApiAdapter implements OpenApiCustomizer {
                           "internal_code": "HEX-DOM-001"
                         }
                         """));
-        components.addResponses(
-                BAD_REQUEST,
-                problemResponse(
-                        "Invalid input",
-                        "HEX-VAL-001",
-                        "Validation error",
-                        """
+        components.addResponses(BAD_REQUEST, problemResponse("Invalid input", "HEX-VAL-001", "Validation error", """
                         {
                           "type": "https://api.example.com/errors/HEX-VAL-001",
                           "title": "Constraint Violation",
